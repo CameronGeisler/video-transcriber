@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Video Transcript Generator | YouTube, Rumble & More to Text</title>
+    <meta name="description" content="Free online video transcript generator. Convert YouTube, Rumble, Vimeo and other videos to text with timestamps. AI-powered, no signup required.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="/">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Free Video Transcript Generator">
+    <meta property="og:description" content="Convert any video to text instantly with AI. YouTube, Rumble, Vimeo and 1000+ sites supported. Free, no signup.">
+    <meta property="og:type" content="website">
+
+    <!-- Structured Data: WebApplication -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Free Video Transcript Generator",
+        "description": "Convert any video to text instantly with AI transcription. Supports YouTube, Rumble, Vimeo and 1000+ video sites.",
+        "applicationCategory": "UtilityApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+    </script>
+
+    <!-- Structured Data: FAQPage -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "How do I get a transcript of a YouTube video?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Paste the YouTube video URL into the box above and click 'Get Transcript'. Our AI will download the audio and convert it to text in seconds. You can then copy or download the transcript as a .txt or .srt file."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Is this transcript generator free?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes, completely free. No signup, no email, no credit card required. Just paste a video URL and get your transcript."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What video sites are supported?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "We support YouTube, Rumble, Vimeo, Dailymotion, Twitter/X, Facebook, Instagram, TikTok, and 1000+ other video sites. If yt-dlp can download it, we can transcribe it."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What formats can I download?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "You can download your transcript as plain text (.txt) or as subtitles in SRT format (.srt). Both include the full transcription. The SRT file includes timestamps for each segment."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How long does transcription take?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Most videos are transcribed in under a minute. Longer videos (30+ minutes) may take a few minutes. The progress bar shows real-time status."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Is there a video length limit?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Videos up to 2 hours long are supported. You can transcribe up to 5 videos per hour."
+                }
+            }
+        ]
+    }
+    </script>
+
+    <style>
+    :root {
+        --primary: #2563eb;
+        --primary-dark: #1d4ed8;
+        --bg: #f8fafc;
+        --card-bg: #ffffff;
+        --text: #1e293b;
+        --text-secondary: #64748b;
+        --border: #e2e8f0;
+        --success: #16a34a;
+        --error: #dc2626;
+        --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+        --shadow-lg: 0 4px 6px rgba(0,0,0,0.07), 0 10px 15px rgba(0,0,0,0.1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        min-height: 100vh;
+    }
+
+    .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+
+    header { text-align: center; margin-bottom: 40px; }
+    h1 { font-size: 2rem; margin-bottom: 8px; }
+    .subtitle { color: var(--text-secondary); font-size: 1.05rem; }
+    .supported-sites { color: var(--text-secondary); font-size: 0.85rem; margin-top: 6px; }
+
+    .input-section {
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 28px;
+        box-shadow: var(--shadow);
+        margin-bottom: 20px;
+    }
+
+    .url-input-wrapper { display: flex; gap: 10px; margin-bottom: 10px; }
+
+    #videoUrl {
+        flex: 1;
+        padding: 14px 18px;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.2s;
+    }
+    #videoUrl:focus { outline: none; border-color: var(--primary); }
+
+    #submitBtn {
+        padding: 14px 28px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+        white-space: nowrap;
+    }
+    #submitBtn:hover { background: var(--primary-dark); }
+
+    .hint { color: var(--text-secondary); font-size: 0.85rem; }
+
+    .progress-section {
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: var(--shadow);
+        text-align: center;
+    }
+    .progress-status { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 20px; }
+
+    .spinner {
+        width: 24px; height: 24px;
+        border: 3px solid var(--border);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 15px; }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: 3px; transition: width 0.3s ease; }
+    .time-estimate { color: var(--text-secondary); font-size: 0.9rem; }
+
+    .error-section { text-align: center; }
+    .error-box { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    #errorMessage { color: var(--error); }
+
+    .result-section {
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 28px;
+        box-shadow: var(--shadow);
+    }
+    .result-header { margin-bottom: 20px; }
+    .result-header h2 { font-size: 1.2rem; margin-bottom: 10px; }
+    .result-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    #resultDuration { color: var(--text-secondary); font-size: 0.9rem; }
+
+    .output-tabs { display: flex; gap: 8px; margin-bottom: 15px; border-bottom: 2px solid var(--border); }
+    .tab-btn {
+        padding: 10px 20px;
+        background: none; border: none;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        cursor: pointer; font-size: 14px;
+        color: var(--text-secondary);
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .output-content { position: relative; }
+
+    .output-content textarea {
+        width: 100%; min-height: 300px; padding: 15px;
+        border: 1px solid var(--border); border-radius: 8px;
+        font-family: 'SF Mono', Monaco, monospace;
+        font-size: 14px; line-height: 1.6;
+        resize: vertical; background: #f8f9fa;
+    }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 10px; justify-content: flex-end; }
+
+    .action-btn {
+        padding: 8px 16px;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        cursor: pointer; font-size: 13px;
+        transition: background 0.2s;
+    }
+    .action-btn:hover { background: var(--bg); }
+
+    .btn-secondary {
+        padding: 8px 16px;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        cursor: pointer; font-size: 14px;
+    }
+    .btn-secondary:hover { background: var(--bg); }
+
+    /* FAQ Section */
+    .faq-section {
+        margin-top: 60px;
+        max-width: 800px;
+    }
+    .faq-section h2 { font-size: 1.5rem; margin-bottom: 24px; text-align: center; }
+    .faq-item { margin-bottom: 20px; }
+    .faq-item h3 { font-size: 1rem; margin-bottom: 6px; color: var(--text); }
+    .faq-item p { color: var(--text-secondary); font-size: 0.95rem; }
+
+    footer { text-align: center; margin-top: 40px; padding-top: 20px; color: var(--text-secondary); font-size: 0.85rem; }
+    footer a { color: var(--primary); text-decoration: none; }
+
+    @media (max-width: 600px) {
+        .container { padding: 20px 15px; }
+        h1 { font-size: 1.5rem; }
+        .url-input-wrapper { flex-direction: column; }
+        #submitBtn { width: 100%; }
+    }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Free Video Transcript Generator</h1>
+            <p class="subtitle">Convert any video to text with AI. Free, fast, no signup.</p>
+            <p class="supported-sites">YouTube, Rumble, Vimeo, Dailymotion, Twitter/X & 1000+ more</p>
+        </header>
+
+        <main>
+            <div class="input-section" id="inputSection">
+                <div class="url-input-wrapper">
+                    <input
+                        type="url"
+                        id="videoUrl"
+                        placeholder="Paste any video URL here..."
+                        autocomplete="off"
+                    >
+                    <button id="submitBtn" onclick="startTranscription()">
+                        Get Transcript
+                    </button>
+                </div>
+                <p class="hint">Works with YouTube, Rumble, Vimeo, and most video sites</p>
+            </div>
+
+            <div class="progress-section" id="progressSection" style="display: none;">
+                <div class="progress-status">
+                    <div class="spinner"></div>
+                    <p id="statusMessage">Starting...</p>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <p class="time-estimate">Most videos complete in under a minute</p>
+            </div>
+
+            <div class="error-section" id="errorSection" style="display: none;">
+                <div class="error-box">
+                    <p id="errorMessage"></p>
+                </div>
+                <button class="btn-secondary" onclick="reset()">Try Again</button>
+            </div>
+
+            <div class="result-section" id="resultSection" style="display: none;">
+                <div class="result-header">
+                    <h2 id="resultTitle"></h2>
+                    <div class="result-meta">
+                        <span id="resultDuration"></span>
+                        <button class="btn-secondary" onclick="reset()">New Transcription</button>
+                    </div>
+                </div>
+
+                <div class="output-tabs">
+                    <button class="tab-btn active" onclick="switchTab('text', this)">Plain Text</button>
+                    <button class="tab-btn" onclick="switchTab('srt', this)">SRT (Subtitles)</button>
+                </div>
+
+                <div class="output-content">
+                    <div id="textTab" class="tab-content active">
+                        <textarea id="textOutput" readonly></textarea>
+                        <div class="btn-row">
+                            <button class="action-btn" onclick="copyText('textOutput')">Copy</button>
+                            <button class="action-btn" onclick="downloadFile('txt')">Download .txt</button>
+                        </div>
+                    </div>
+                    <div id="srtTab" class="tab-content">
+                        <textarea id="srtOutput" readonly></textarea>
+                        <div class="btn-row">
+                            <button class="action-btn" onclick="copyText('srtOutput')">Copy</button>
+                            <button class="action-btn" onclick="downloadFile('srt')">Download .srt</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ Section for SEO -->
+            <section class="faq-section">
+                <h2>Frequently Asked Questions</h2>
+
+                <div class="faq-item">
+                    <h3>How do I get a transcript of a YouTube video?</h3>
+                    <p>Paste the YouTube video URL into the box above and click "Get Transcript". Our AI downloads the audio and converts speech to text in seconds. You can then copy the transcript or download it as a .txt or .srt file.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>Is this transcript generator free?</h3>
+                    <p>Yes, completely free. No signup, no email, no credit card. Just paste a video URL and get your transcript instantly.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>What video sites are supported?</h3>
+                    <p>We support YouTube, Rumble, Vimeo, Dailymotion, Twitter/X, Facebook, Instagram, TikTok, and over 1,000 other video sites. If it's a public video with audio, we can likely transcribe it.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>What formats can I download?</h3>
+                    <p>Plain text (.txt) for the full transcript, or SRT (.srt) for subtitles with timestamps. Both are standard formats that work with any text editor or video player.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>How long does transcription take?</h3>
+                    <p>Most videos under 10 minutes are transcribed in under a minute. Longer videos may take a few minutes. The progress bar shows real-time status as your video is processed.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>Is there a video length limit?</h3>
+                    <p>Videos up to 2 hours are supported. You can transcribe up to 5 videos per hour per IP address.</p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>AI-powered transcription</p>
+        </footer>
+    </div>
+
+    <script>
+        let pollInterval = null;
+        let currentTitle = '';
+
+        async function startTranscription() {
+            const url = document.getElementById('videoUrl').value.trim();
+
+            if (!url) {
+                showError('Please enter a video URL');
+                return;
+            }
+
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                showError('Please enter a valid URL starting with http:// or https://');
+                return;
+            }
+
+            document.getElementById('inputSection').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('errorSection').style.display = 'none';
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('progressFill').style.width = '0%';
+
+            try {
+                const response = await fetch('/api/transcribe', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to start transcription');
+                }
+
+                startPolling(data.task_id);
+            } catch (error) {
+                showError(error.message || 'Something went wrong. Please try again.');
+            }
+        }
+
+        function startPolling(taskId) {
+            pollInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/api/status/${taskId}`);
+                    const data = await response.json();
+
+                    updateProgress(data);
+
+                    if (data.state === 'SUCCESS') {
+                        clearInterval(pollInterval);
+                        showResult(data);
+                    } else if (data.state === 'FAILURE') {
+                        clearInterval(pollInterval);
+                        showError(data.error || 'Transcription failed. The video may be unsupported or too long.');
+                    }
+                } catch (error) {
+                    console.error('Polling error:', error);
+                }
+            }, 2000);
+        }
+
+        function updateProgress(data) {
+            if (data.message) {
+                document.getElementById('statusMessage').textContent = data.message;
+            }
+            if (data.progress) {
+                document.getElementById('progressFill').style.width = `${data.progress}%`;
+            }
+            if (data.state === 'PENDING') {
+                document.getElementById('progressFill').style.width = '5%';
+            }
+        }
+
+        function showResult(data) {
+            document.getElementById('progressSection').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'block';
+
+            currentTitle = data.title || 'transcript';
+            document.getElementById('resultTitle').textContent = data.title || 'Transcription Complete';
+
+            if (data.duration) {
+                const minutes = Math.round(data.duration / 60);
+                document.getElementById('resultDuration').textContent = `${minutes} min`;
+            }
+
+            document.getElementById('textOutput').value = data.transcription || '';
+            document.getElementById('srtOutput').value = data.srt || '';
+        }
+
+        function showError(message) {
+            document.getElementById('progressSection').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('errorSection').style.display = 'block';
+            document.getElementById('inputSection').style.display = 'block';
+            document.getElementById('errorMessage').textContent = message;
+        }
+
+        function reset() {
+            if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+            document.getElementById('videoUrl').value = '';
+            document.getElementById('inputSection').style.display = 'block';
+            document.getElementById('progressSection').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('errorSection').style.display = 'none';
+        }
+
+        function switchTab(tab, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(tab + 'Tab').classList.add('active');
+        }
+
+        function copyText(elementId) {
+            const el = document.getElementById(elementId);
+            navigator.clipboard.writeText(el.value).then(() => {
+                const btn = event.target;
+                const orig = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = orig, 2000);
+            });
+        }
+
+        function downloadFile(format) {
+            const text = format === 'srt'
+                ? document.getElementById('srtOutput').value
+                : document.getElementById('textOutput').value;
+            const filename = sanitizeFilename(currentTitle) + '.' + format;
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        function sanitizeFilename(name) {
+            return name.replace(/[^a-zA-Z0-9_\- ]/g, '').trim().substring(0, 100) || 'transcript';
+        }
+
+        document.getElementById('videoUrl')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') startTranscription();
+        });
+    </script>
+</body>
+</html>
